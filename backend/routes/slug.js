@@ -4,6 +4,19 @@ import { slugify } from "../utils/slug.js";
 
 const router = express.Router();
 
+async function ensurePromoTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS promo_pages (
+      id SERIAL PRIMARY KEY,
+      slug VARCHAR(255) NOT NULL,
+      title VARCHAR(255) NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'draft',
+      created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
+      updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
+    )
+  `);
+}
+
 function parseExcludeId(value) {
   if (value === undefined || value === "" || value === null) return null;
   const id = parseInt(value, 10);
@@ -15,6 +28,9 @@ function parseExcludeId(value) {
  */
 router.get("/check", async (req, res, next) => {
   try {
+    if (String(req.query.type || "").toLowerCase() === "promo") {
+      await ensurePromoTable();
+    }
     const type = String(req.query.type || "").toLowerCase();
     const rawSlug = String(req.query.slug || "").trim();
     const excludeId = parseExcludeId(req.query.excludeId);

@@ -142,7 +142,10 @@ const DEFAULT_SLIDE_POSITIONS = ["50% 40%", "50% 35%", "50% 30%"];
 
 function stripUploadPath(src) {
   if (!src || typeof src !== "string") return "";
-  return src.replace(/^\/uploads\//, "").trim();
+  const trimmed = src.trim();
+  const fromUrl = trimmed.match(/\/uploads\/([^/?#]+)$/i);
+  if (fromUrl) return fromUrl[1];
+  return trimmed.replace(/^\/uploads\//, "").trim();
 }
 
 function buildHeroSlides(req) {

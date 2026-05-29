@@ -33,6 +33,15 @@ function parseJsonField(text, fallback) {
   }
 }
 
+/** Keep only the stored upload filename (not full URL paths). */
+function slideSrcForSave(src) {
+  if (!src || typeof src !== "string") return "";
+  const trimmed = src.trim();
+  const fromPath = trimmed.match(/\/uploads\/([^/?#]+)$/i);
+  if (fromPath) return fromPath[1];
+  return trimmed.replace(/^\/uploads\//, "");
+}
+
 const emptyForm = () => ({
   title: "",
   slug: "",
@@ -104,7 +113,6 @@ export default function EditPromo() {
           package_featured: pf.featured === "true" || pf.featured === true,
         });
         setHeroSlides(heroSlidesFromApi(p.hero_slides, uploadUrl));
-        setSlugOk(true);
       })
       .catch(() => setError("Failed to load promo page."))
       .finally(() => setLoading(false));
@@ -125,7 +133,7 @@ export default function EditPromo() {
       "hero_slides",
       JSON.stringify(
         heroSlides.map((s) => ({
-          src: s.file ? "" : s.src || "",
+          src: s.file ? "" : slideSrcForSave(s.src),
           pos: s.pos || "50% 40%",
           label: s.label || "",
         }))
@@ -238,6 +246,7 @@ export default function EditPromo() {
                 value={form.slug}
                 onChange={(slug) => setForm((f) => ({ ...f, slug }))}
                 excludeId={isNew ? null : Number(id)}
+                slugFromTitle={isNew}
                 titleSource={form.title}
                 pathPrefix="/promos/"
                 onAvailabilityChange={setSlugOk}

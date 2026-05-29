@@ -20,17 +20,22 @@ export default function SlugEditor({
   titleSource = "",
   pathPrefix = "",
   disabled = false,
+  /** When false (editing), slug is not auto-derived from title */
+  slugFromTitle = true,
   onAvailabilityChange,
 }) {
   const [status, setStatus] = useState({ state: "idle", message: "", suggestion: null });
-  const [manual, setManual] = useState(Boolean(value));
+  const [manual, setManual] = useState(
+    () => Boolean(value) || Boolean(excludeId) || !slugFromTitle
+  );
   const debounceRef = useRef(null);
 
   useEffect(() => {
+    if (!slugFromTitle || excludeId) return;
     if (!manual && titleSource) {
       onChange(slugify(titleSource));
     }
-  }, [titleSource, manual, onChange]);
+  }, [titleSource, manual, onChange, slugFromTitle, excludeId]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -68,9 +73,22 @@ export default function SlugEditor({
   useEffect(() => {
     if (!onAvailabilityChange) return;
     const slug = slugify(value);
-    const ok = Boolean(slug) && status.state === "available";
-    onAvailabilityChange(ok);
-  }, [value, status.state, onAvailabilityChange]);
+    if (!slug) {
+      onAvailabilityChange(false);
+      return;
+    }
+    // While editing, allow save while verifying; block only if slug is taken by another record
+    if (excludeId) {
+      const ok =
+        status.state === "available" ||
+        status.state === "idle" ||
+        status.state === "checking" ||
+        status.state === "error";
+      onAvailabilityChange(ok);
+      return;
+    }
+    onAvailabilityChange(status.state === "available");
+  }, [value, status.state, onAvailabilityChange, excludeId]);
 
   const previewUrl = value ? `${pathPrefix}${value}` : `${pathPrefix}…`;
 
