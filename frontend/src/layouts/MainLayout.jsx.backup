@@ -1,0 +1,24 @@
+import { Outlet, useLocation } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import WhatsAppButton from "../components/WhatsAppButton";
+
+function MainLayout() {
+  const { pathname } = useLocation();
+  
+  const isHomePage = pathname === "/";
+  const isAdmin = pathname.startsWith("/admin");
+
+  return (
+    <div className={isHomePage ? "app-shell app-shell-home" : "app-shell"}>
+      <Navbar />
+      <main className="app-main">
+        <Outlet />
+      </main>
+      <Footer />
+      {!isAdmin && <WhatsAppButton />}
+    </div>
+  );
+}
+
+export default MainLayout;

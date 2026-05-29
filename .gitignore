@@ -1,0 +1,27 @@
+# Secrets and local env
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# Dependencies
+node_modules/
+
+# Build output
+frontend/dist/
+
+# Runtime data
+uploads/
+logs/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Optional local backups
+*.bak
