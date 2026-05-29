@@ -2,7 +2,6 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import logger from "./logger.js";
-import { slugify } from "./slug.js";
 
 const UPLOAD_DIR = "uploads/";
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB per file
@@ -48,7 +47,7 @@ export const uploadPackageImages = multer({
 }).fields([
   { name: "image",  maxCount: 1 },
   { name: "images", maxCount: 4 },
-});
+]);
 
 /** Promo hero carousel: up to 3 header slides (indexed fields) */
 export const uploadPromoHeroSlides = multer({
